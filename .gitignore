@@ -1,4 +1,9 @@
-# Local reports may contain private hostnames or user-supplied labels.
+# Local reports may contain private hostnames and network details.
 *-report.txt
-reports/
 *.log
+NRT-Reports/
+NRT-*/
+report.private.*
+report.public.*
+reports/*
+!reports/README.md

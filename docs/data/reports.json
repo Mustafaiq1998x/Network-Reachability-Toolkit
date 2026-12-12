@@ -1,0 +1,56 @@
+{
+  "schema": "nrt-dashboard-v1",
+  "note": "Curated observations; not a list of confirmed blocks. Initial records are from two OONI anomalies supplied by the founder, on the same Iraqi network.",
+  "reports": [
+    {
+      "schema": "nrt-public-v1",
+      "tool_version": "OONI Probe 6.3.1",
+      "date_utc": "2026-12-12",
+      "observed_at_utc": "2026-12-12T05:13:17Z",
+      "country": "IQ",
+      "isp": "Noor Al-Bedaya",
+      "asn": "AS202651",
+      "source": "OONI anomaly (founder-supplied)",
+      "targets": [
+        {
+          "host": "socialclub.rockstargames.com",
+          "dns": "PASS",
+          "tcp": "FAIL",
+          "tls": "N/A",
+          "http": "000",
+          "direct_tcp": "NOT_TESTED",
+          "stage": "TCP_NOT_ESTABLISHED",
+          "curl_exit": null
+        }
+      ],
+      "public_dns": [],
+      "evidence_url": "https://explorer.ooni.org/m/20261212051350.427764_IQ_webconnectivity_5f34d7033e2fbee6",
+      "note": "OONI classified TCP/IP blocking as Anomaly; possible false positive."
+    },
+    {
+      "schema": "nrt-public-v1",
+      "tool_version": "OONI Probe 6.3.1",
+      "date_utc": "2026-12-12",
+      "observed_at_utc": "2026-12-12T05:54:23Z",
+      "country": "IQ",
+      "isp": "Noor Al-Bedaya",
+      "asn": "AS202651",
+      "source": "OONI anomaly (founder-supplied)",
+      "targets": [
+        {
+          "host": "rgl-prod.ros.rockstargames.com",
+          "dns": "PASS",
+          "tcp": "FAIL",
+          "tls": "N/A",
+          "http": "000",
+          "direct_tcp": "NOT_TESTED",
+          "stage": "TCP_NOT_ESTABLISHED",
+          "curl_exit": null
+        }
+      ],
+      "public_dns": [],
+      "evidence_url": "https://explorer.ooni.org/m/20261212055455.446479_IQ_webconnectivity_957a33d3d701f923",
+      "note": "OONI classified TCP/IP blocking as Anomaly; possible false positive."
+    }
+  ]
+}

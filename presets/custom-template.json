@@ -1,0 +1,6 @@
+{
+  "name": "Custom template",
+  "targets": [
+    "example.com"
+  ]
+}

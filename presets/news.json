@@ -1,0 +1,8 @@
+{
+  "name": "News websites",
+  "targets": [
+    "www.bbc.com",
+    "www.reuters.com",
+    "www.aljazeera.com"
+  ]
+}

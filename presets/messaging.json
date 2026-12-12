@@ -1,0 +1,9 @@
+{
+  "name": "Messaging websites",
+  "targets": [
+    "telegram.org",
+    "discord.com",
+    "www.whatsapp.com",
+    "signal.org"
+  ]
+}

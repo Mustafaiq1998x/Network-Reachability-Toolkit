@@ -1,0 +1,10 @@
+{
+  "name": "Rockstar Games",
+  "targets": [
+    "www.rockstargames.com",
+    "socialclub.rockstargames.com",
+    "rgl-prod.ros.rockstargames.com",
+    "support.rockstargames.com",
+    "gamedownloads.rockstargames.com"
+  ]
+}

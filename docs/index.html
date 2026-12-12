@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Reachability Toolkit — observations</title>
+<link rel="stylesheet" href="dashboard.css">
+<script src="dashboard.js" defer></script>
+</head>
+<body>
+<header><div class="shell">
+<div class="eyebrow">OPEN SOURCE · NETWORK DIAGNOSTICS</div>
+<h1>Reachability observations</h1>
+<p>Community measurements of connectivity failures and responses. A project founded by Mustafa Hasan, inspired by Iraq and designed for the world.</p>
+<nav><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit">Repository</a><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/archive/refs/heads/main.zip">Download toolkit</a><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/issues/new?template=connectivity-report.md">Submit observation</a></nav>
+</div></header>
+<main class="shell">
+<section class="notice"><strong>Interpret carefully.</strong> These are curated observations, including self-reported measurements and OONI anomalies, not a definitive censorship list. A failure is not proof of a block; no nationwide claims or country rankings are made.</section>
+<section class="stats" aria-label="Summary of filtered observations">
+<div><span>Reports</span><strong id="report-count">—</strong></div><div><span>Host observations</span><strong id="row-count">—</strong></div><div><span>No HTTP response</span><strong id="failure-count">—</strong></div><div><span>Countries reported</span><strong id="country-count">—</strong></div>
+</section>
+<section class="controls" aria-label="Filters">
+<label>Country<select id="country"><option value="">All countries</option></select></label>
+<label>ISP / ASN<input id="network" type="search" placeholder="Provider or ASN"></label>
+<label>Hostname<input id="host" type="search" placeholder="e.g. example.com"></label>
+<label>From date<input id="date" type="date"></label>
+<label>Result<select id="stage"><option value="">All results</option><option value="TCP_NOT_ESTABLISHED">TCP not established</option><option value="DNS_OR_CONNECTION_FAILURE">DNS or connection failure</option><option value="TLS_NOT_ESTABLISHED">TLS not established</option><option value="HTTP_NO_RESPONSE">HTTP no response</option><option value="HTTP_RESPONSE">HTTP response</option><option value="UNKNOWN">Unknown</option></select></label>
+<label>Source<select id="source"><option value="">All sources</option></select></label>
+</section>
+<p id="status" role="status" aria-live="polite">Loading observations…</p>
+<div class="table-wrap"><table><thead><tr><th>Date UTC</th><th>Country</th><th>ISP / ASN</th><th>Hostname</th><th>DNS</th><th>TCP</th><th>TLS</th><th>HTTP</th><th>Observation</th><th>Source</th></tr></thead><tbody id="results"></tbody></table></div>
+<section class="resolver-section"><h2>Public DNS observations</h2><p>UDP-only and TCP-only results for reports matching the country, network, date and source filters. Optional HTTPS endpoint results are not DoH query tests.</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Country</th><th>ISP / ASN</th><th>Resolver</th><th>UDP 53</th><th>TCP 53</th><th>HTTPS endpoint</th></tr></thead><tbody id="dns-results"></tbody></table></div><p id="dns-status"></p></section>
+<p class="muted">Incoming community reports are reviewed before inclusion. Initial measurements are two OONI anomalies from the same Iraqi network; they are not independent nationwide measurements.</p>
+<p><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/issues">View incoming submissions</a> · <a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/blob/main/docs/iraq-case-study.md">Origin: Iraq case study</a> · <a href="data/reports.json">Dataset JSON</a></p>
+</main><footer class="shell">Network Reachability Toolkit · Mustafa Hasan · MIT · No tracking scripts</footer>
+</body></html>

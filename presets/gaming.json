@@ -1,0 +1,11 @@
+{
+  "name": "Gaming platforms",
+  "targets": [
+    "store.steampowered.com",
+    "www.epicgames.com",
+    "www.playstation.com",
+    "www.xbox.com",
+    "www.ea.com",
+    "www.ubisoft.com"
+  ]
+}

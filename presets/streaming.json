@@ -1,0 +1,8 @@
+{
+  "name": "Streaming websites",
+  "targets": [
+    "www.youtube.com",
+    "www.netflix.com",
+    "www.twitch.tv"
+  ]
+}

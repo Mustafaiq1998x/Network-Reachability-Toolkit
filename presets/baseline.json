@@ -1,0 +1,8 @@
+{
+  "name": "Baseline controls",
+  "targets": [
+    "example.com",
+    "www.google.com",
+    "www.microsoft.com"
+  ]
+}

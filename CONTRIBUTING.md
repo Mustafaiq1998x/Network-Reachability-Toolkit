@@ -1,15 +1,21 @@
 # Contributing
 
-Contributions are welcome from any country. Report a bug or propose a change through a GitHub issue; keep contributions focused on ordinary, bounded connectivity diagnostics.
+Thank you for helping improve Network Reachability Toolkit, founded by Mustafa Hasan.
 
-Useful information for a reproducibility report:
+## Report a connection observation
 
-- Date and time zone; country or broad region (optional).
-- ISP and ASN if known (optional).
-- Windows and PowerShell versions, command parameters and exact target hostname.
-- Sanitized DNS/TCP/TLS/HTTP results and reference-site results.
-- Whether a proxy is configured, without disclosing any credentials or private configuration.
+1. Run a small, relevant test from your own connection.
+2. Select **Preview & share**, review the entire minimized report, then copy and open the GitHub issue form.
+3. Paste your report, add optional non-sensitive context, and submit under your own GitHub account.
+4. Never publish your source IP, local gateway, router configuration, account credentials, tokens, private domains, or unredacted logs/screenshots.
+5. Say what happened, not who caused it. Repeat comparable measurements when possible and explain limitations.
 
-Do not submit passwords, authentication tokens, account identifiers, personal addresses, private network details, or public/source IP addresses. Do not attach full launcher logs without reviewing and redacting them. Describe observed failures separately from hypotheses about censorship or attribution.
+The maintainer reviews reports; the public dashboard is a curated dataset, not an automatic list of blocked sites. See [moderation guide](docs/pages-and-moderation.md).
 
-For code changes, preserve Windows PowerShell 5.1 compatibility, do not add dependencies without justification, keep network checks bounded, and do not add background monitoring, port-range scanning or automatic uploads. Test on a Windows machine before reporting successful execution.
+## Code changes
+
+Use a branch and pull request. Keep changes small, reproducible and respectful of privacy. Diagnostics are user-initiated, one-off, bounded, and do not modify network configuration. Do not introduce port-range scans, credential collection, silent telemetry, continuous monitoring, automatic uploads or mandatory external metadata lookups.
+
+Run `tests/Smoke-Test.ps1` and validate GUI/CLI behavior on Windows before claiming runtime success. Document PowerShell/Windows versions and reproducible failures. No live network checks are required for the smoke test.
+
+All contributions are licensed under MIT.
