@@ -1,0 +1,4 @@
+# Local reports may contain private hostnames or user-supplied labels.
+*-report.txt
+reports/
+*.log
