@@ -7,7 +7,7 @@
 3. Once GitHub reports a successful deployment, open:
    https://mustafaiq1998x.github.io/Network-Reachability-Toolkit/
 
-The page is not live merely because these source files exist. The hosting setting must be enabled by the owner. The dashboard reads only the checked-in JSON file and contains no analytics or third-party scripts.
+The home page is `docs/index.html`; the filterable community dashboard is `docs/observations.html`. Download links refer to the GitHub Releases page. The page is not live merely because these source files exist. The hosting setting must be enabled by the owner. The dashboard reads only the checked-in JSON file and contains no analytics or third-party scripts.
 
 Optional repository About topics: `powershell`, `network-diagnostics`, `internet-censorship`, `dns`, `windows`, `connectivity`, `open-source`. These can be set in GitHub's About settings.
 

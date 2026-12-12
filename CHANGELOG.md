@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — Cross-platform preview
+
+- Compiled Windows .NET Framework launcher with an embedded, extractable PowerShell source bundle and GUI/CLI choices.
+- Python 3 CLI for Linux and Android via Termux, with automatic, preset, custom, and DNS-only modes.
+- Same minimized public-report schema, offline privacy tests, explicit submission and per-platform documentation.
+- Project landing page, download links, separate observations dashboard and release workflow.
+- GitHub Actions builds and verifies the unsigned EXE and archives before publishing v0.3.0 with SHA-256 checksums.
+
+Windows visual GUI and Android physical-device tests, code signing, APK packaging and Pages activation (if not already enabled) remain pending.
+
 ## 0.2.0 — Source preview
 
 - Windows Forms desktop launcher and interactive PowerShell menu.

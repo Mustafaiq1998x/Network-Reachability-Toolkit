@@ -2,17 +2,31 @@
 
 # Network Reachability Toolkit
 
-[![Version](https://img.shields.io/badge/version-0.2.0-0d7490)](CHANGELOG.md)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-2563eb)](#quick-start)
+[![Version](https://img.shields.io/badge/version-0.3.0-0d7490)](CHANGELOG.md)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20Termux-2563eb)](#quick-start)
 [![License](https://img.shields.io/badge/license-MIT-16805c)](LICENSE)
 
 [العربية](README.ar.md) · [Download ZIP](https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/archive/refs/heads/main.zip) · [Submit an observation](https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/issues/new?template=connectivity-report.md) · [Iraq case study](docs/iraq-case-study.md) · [Roadmap](ROADMAP.md)
 
-**A worldwide, open-source Windows toolkit for measuring ordinary website and service reachability and documenting possible internet restrictions.** Founded by **Mustafa Hasan ([@Mustafaiq1998x](https://github.com/Mustafaiq1998x))** after his December 2026 investigation into suspected restrictions on Rockstar Games services in Iraq. The toolkit is not limited to Iraq or Rockstar.
+**A worldwide, open-source cross-platform toolkit for measuring ordinary website and service reachability and documenting possible internet restrictions.** Founded by **Mustafa Hasan ([@Mustafaiq1998x](https://github.com/Mustafaiq1998x))** after his December 2026 investigation into suspected restrictions on Rockstar Games services in Iraq. The toolkit is not limited to Iraq or Rockstar.
 
 > Failed connections are observations, not proof of censorship. The project does not identify a responsible actor, establish a nationwide block, or test multiplayer sessions or account authentication.
 
-## Quick start
+## Download and project website
+
+[**Releases and downloads**](https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/releases) · [Tags](https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/tags) · [Project website and dashboard](https://mustafaiq1998x.github.io/Network-Reachability-Toolkit/) · [Platform guide](docs/platforms.md)
+
+| Platform | Option |
+| --- | --- |
+| Windows | Unsigned native EXE launcher with bundled PowerShell source, portable ZIP, or original PowerShell scripts |
+| Linux | Python 3 standard-library CLI, no pip dependencies |
+| Android | Termux + Python 3 CLI (no APK in this release) |
+
+Release v0.3.0 is a cross-platform **preview**. Download published assets from Releases, verify SHA-256 checksums, and review source. Android physical-device and visual Windows GUI tests remain pending. If GitHub Pages has not been enabled yet, the project site source is in `docs/`.
+
+## Quick start (Windows)
+
+Download the EXE or portable ZIP from [Releases](https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/releases). The EXE contains the PowerShell source: choose a folder to extract it, then choose GUI or CLI. It does not change script policy or install a background service. The standalone EXE is an unsigned launcher, not a fully native diagnostic engine. The original source-only steps below remain supported.
 
 1. Download and extract the [repository ZIP](https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/archive/refs/heads/main.zip).
 2. Review the source. Double-click `Launch-Toolkit.cmd` to open the graphical launcher, or open PowerShell in the extracted folder.
@@ -31,7 +45,17 @@ Choose GUI or CLI. You can also launch directly:
 
 Windows 10/11 with Windows PowerShell 5.1 or PowerShell 7 on Windows, `Resolve-DnsName` and `curl.exe` are required for the relevant tests. The GUI uses Windows Forms and requires STA. The double-click launcher uses Windows PowerShell with STA. No administrator access, module downloads, or changes to execution policy are required by the toolkit. Follow your device's existing script policy; the [copy-paste example](examples/CopyPaste.md) remains available.
 
-## What's new in v0.2.0
+## Linux and Android (Termux)
+
+Download the Linux/Termux source archive from [Releases](https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/releases), extract it, then run:
+
+```bash
+python3 portable/nrt.py
+```
+
+On Android, use the maintained Termux app and install Python with `pkg install python`. See [the platform guide](docs/platforms.md) for precise extraction, setup, permissions and examples. The portable tool uses direct IPv4 HTTPS with certificate validation, fixed resolver UDP/TCP queries, and the same minimized public report schema. It does not use HTTP proxy settings, so comparisons with Windows curl require care.
+
+## Features
 
 | Feature | Description |
 |---|---|
@@ -90,4 +114,4 @@ The launcher copies the reviewed report and opens a GitHub issue; it does not po
 
 Founded by Mustafa Hasan. The [Rockstar Games investigation in Iraq](docs/iraq-case-study.md) is the first case study. The two initial public OONI observations are included as anomalies from one network, not confirmed blocks. Independent of Rockstar Games, Take-Two, OONI and RIPE NCC.
 
-MIT license. This is v0.2.0 **source preview**. A Windows Forms source launcher is included, not a signed executable. Windows runtime testing and real GUI screenshots are pending. The smoke-test script is provided in [tests](tests/Smoke-Test.ps1). GitHub Pages must be enabled in the repository settings for the dashboard to go live.
+MIT license. This is v0.3.0 cross-platform preview. Source and build instructions are public. The Windows executable is unsigned; the underlying PowerShell script policy remains unchanged. Linux and Termux use Python 3 without dependencies. Offline tests and Windows package verification are part of GitHub Actions; visual GUI and Android device testing are still pending. GitHub Pages must be enabled in the repository settings for the dashboard to go live.

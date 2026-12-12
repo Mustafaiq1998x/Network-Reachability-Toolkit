@@ -2,34 +2,41 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Network Reachability Toolkit — observations</title>
-<link rel="stylesheet" href="dashboard.css">
-<script src="dashboard.js" defer></script>
+<meta name="description" content="Open-source network reachability diagnostics for Windows, Linux and Android Termux. Founded by Mustafa Hasan.">
+<title>Network Reachability Toolkit | Measure. Compare. Document.</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
-<header><div class="shell">
-<div class="eyebrow">OPEN SOURCE · NETWORK DIAGNOSTICS</div>
-<h1>Reachability observations</h1>
-<p>Community measurements of connectivity failures and responses. A project founded by Mustafa Hasan, inspired by Iraq and designed for the world.</p>
-<nav><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit">Repository</a><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/archive/refs/heads/main.zip">Download toolkit</a><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/issues/new?template=connectivity-report.md">Submit observation</a></nav>
-</div></header>
-<main class="shell">
-<section class="notice"><strong>Interpret carefully.</strong> These are curated observations, including self-reported measurements and OONI anomalies, not a definitive censorship list. A failure is not proof of a block; no nationwide claims or country rankings are made.</section>
-<section class="stats" aria-label="Summary of filtered observations">
-<div><span>Reports</span><strong id="report-count">—</strong></div><div><span>Host observations</span><strong id="row-count">—</strong></div><div><span>No HTTP response</span><strong id="failure-count">—</strong></div><div><span>Countries reported</span><strong id="country-count">—</strong></div>
+<header class="top">
+<div class="shell nav"><a class="brand" href="index.html"><img src="assets/logo.svg" width="38" height="38" alt=""><span>NRT<span class="brand-small"> NETWORK REACHABILITY TOOLKIT</span></span></a>
+<nav aria-label="Main navigation"><a href="#downloads">Downloads</a><a href="observations.html">Observations</a><a href="#how">How it works</a><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit">GitHub</a></nav></div>
+</header>
+<main>
+<section class="hero"><div class="shell hero-grid">
+<div><p class="eyebrow">OPEN SOURCE / CROSS-PLATFORM / v0.3.0 PREVIEW</p><h1>Measure.<br>Compare.<br><span>Document.</span></h1>
+<p class="intro">A community toolkit for understanding internet reachability. Investigate DNS, TCP, TLS and HTTPS failures from your own network, and share carefully reviewed observations.</p>
+<div class="buttons"><a class="primary" href="#downloads">Get the toolkit</a><a class="secondary" href="observations.html">View observations</a></div>
+<p class="fine">Founded by Mustafa Hasan · MIT licensed · No automatic uploads</p></div>
+<aside class="path" aria-label="Illustrative connectivity stages">
+<p class="eyebrow">CONNECTIVITY PATH</p>
+<div><b>01</b><span>DNS resolution<small>Does the hostname resolve?</small></span></div>
+<div><b>02</b><span>TCP connection<small>Can the connection be established?</small></span></div>
+<div><b>03</b><span>TLS handshake<small>Does encrypted transport work?</small></span></div>
+<div><b>04</b><span>HTTP response<small>Does the service return a status?</small></span></div>
+<p class="fine">Illustrative stages, not live results.</p>
+</aside>
+</div></section>
+<section class="shell section" id="downloads"><div class="section-head"><p class="eyebrow">CHOOSE YOUR PLATFORM</p><h2>One toolkit. Three platforms.</h2><p>Download versioned files and checksums from GitHub Releases. v0.3.0 is an unsigned cross-platform preview.</p></div>
+<div class="cards">
+<article><p class="platform">01 / DESKTOP</p><h3>Windows</h3><p>Compiled EXE launcher, graphical diagnostic interface and interactive PowerShell. Bundled, inspectable source and a portable ZIP.</p><a class="download" href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/releases/tag/v0.3.0">EXE and Windows ZIP →</a><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/blob/main/docs/platforms.md#windows-10-and-11">Setup guide</a></article>
+<article><p class="platform">02 / TERMINAL</p><h3>Linux</h3><p>Python 3 CLI with automatic, preset, custom and public DNS modes. No additional Python dependencies.</p><a class="download" href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/releases/tag/v0.3.0">Linux archive →</a><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/blob/main/docs/platforms.md#linux">Setup guide</a></article>
+<article><p class="platform">03 / MOBILE</p><h3>Android</h3><p>Use Termux and the same portable Python CLI. No root needed. This preview does not include a native APK.</p><a class="download" href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/releases/tag/v0.3.0">Termux archive →</a><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/blob/main/docs/platforms.md#android-through-termux">Setup guide</a></article>
+</div><p class="fine">Release files are published only after CI passes. The EXE is unsigned; visual GUI and physical Android testing remain pending. <a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/releases">All releases</a> · <a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/tags">Tags</a></p></section>
+<section class="shell section" id="how"><div class="section-head"><p class="eyebrow">MEASUREMENT, NOT ATTRIBUTION</p><h2>From a connection problem to a report.</h2></div>
+<div class="steps"><article><b>01</b><h3>Choose a test</h3><p>Start with reference websites, a topical preset or a small custom list of domains. Public DNS checks are optional.</p></article><article><b>02</b><h3>Inspect the stages</h3><p>Compare DNS responses, TCP and TLS outcomes and HTTP status. Keep local network details private.</p></article><article><b>03</b><h3>Review and share</h3><p>Export locally, inspect the minimized public report, then submit it through GitHub if you choose.</p></article></div>
+<div class="notice"><strong>A timeout is not proof of censorship.</strong> Results depend on routing, filtering, server availability, CDN behavior and the network used. A measurement does not establish a nationwide block, successful game login or a responsible actor.</div>
 </section>
-<section class="controls" aria-label="Filters">
-<label>Country<select id="country"><option value="">All countries</option></select></label>
-<label>ISP / ASN<input id="network" type="search" placeholder="Provider or ASN"></label>
-<label>Hostname<input id="host" type="search" placeholder="e.g. example.com"></label>
-<label>From date<input id="date" type="date"></label>
-<label>Result<select id="stage"><option value="">All results</option><option value="TCP_NOT_ESTABLISHED">TCP not established</option><option value="DNS_OR_CONNECTION_FAILURE">DNS or connection failure</option><option value="TLS_NOT_ESTABLISHED">TLS not established</option><option value="HTTP_NO_RESPONSE">HTTP no response</option><option value="HTTP_RESPONSE">HTTP response</option><option value="UNKNOWN">Unknown</option></select></label>
-<label>Source<select id="source"><option value="">All sources</option></select></label>
-</section>
-<p id="status" role="status" aria-live="polite">Loading observations…</p>
-<div class="table-wrap"><table><thead><tr><th>Date UTC</th><th>Country</th><th>ISP / ASN</th><th>Hostname</th><th>DNS</th><th>TCP</th><th>TLS</th><th>HTTP</th><th>Observation</th><th>Source</th></tr></thead><tbody id="results"></tbody></table></div>
-<section class="resolver-section"><h2>Public DNS observations</h2><p>UDP-only and TCP-only results for reports matching the country, network, date and source filters. Optional HTTPS endpoint results are not DoH query tests.</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Country</th><th>ISP / ASN</th><th>Resolver</th><th>UDP 53</th><th>TCP 53</th><th>HTTPS endpoint</th></tr></thead><tbody id="dns-results"></tbody></table></div><p id="dns-status"></p></section>
-<p class="muted">Incoming community reports are reviewed before inclusion. Initial measurements are two OONI anomalies from the same Iraqi network; they are not independent nationwide measurements.</p>
-<p><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/issues">View incoming submissions</a> · <a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/blob/main/docs/iraq-case-study.md">Origin: Iraq case study</a> · <a href="data/reports.json">Dataset JSON</a></p>
-</main><footer class="shell">Network Reachability Toolkit · Mustafa Hasan · MIT · No tracking scripts</footer>
+<section class="shell section community"><div><p class="eyebrow">COMMUNITY OBSERVATIONS</p><h2>A record, not a verdict.</h2><p>Browse reviewed reports by country, ISP, ASN, hostname, date and result. Our first two public records are OONI anomalies from the founder's December 2026 investigation in Iraq, on one network. They are not independent nationwide measurements.</p><div class="buttons"><a class="primary" href="observations.html">Explore the dashboard</a><a class="secondary" href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/issues/new?template=connectivity-report.md">Submit observation</a></div></div><aside class="origin"><p class="eyebrow">ORIGIN / IRAQ</p><h3>From a gaming connectivity investigation to a global project.</h3><p>Mustafa Hasan began documenting suspected restrictions on Rockstar Games services in Iraq. The toolkit is now designed for users in any country.</p><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/blob/main/docs/iraq-case-study.md">Read the case study →</a></aside></section>
+</main><footer><div class="shell footer"><span>Network Reachability Toolkit · Mustafa Hasan · MIT</span><div><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/blob/main/docs/privacy-and-sharing.md">Privacy</a><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/blob/main/README.ar.md" lang="ar">العربية</a><a href="https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit">Source</a></div></div></footer>
 </body></html>

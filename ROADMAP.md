@@ -1,5 +1,15 @@
 # Roadmap
 
+## v0.3.0: Cross-platform preview
+
+- [x] Windows native EXE launcher source and reproducible Windows build.
+- [x] Linux and Android Termux Python CLI source and offline tests.
+- [x] Project landing page and observations dashboard.
+- [x] Release build workflow with versioned assets and checksums.
+- [ ] Physical Android device testing and accessibility review.
+- [ ] Native Android APK after the Termux interface is validated.
+- [ ] Windows code signing and visual end-to-end testing.
+
 ## v0.2.0: Source preview
 
 - [x] Desktop GUI source and double-click launcher

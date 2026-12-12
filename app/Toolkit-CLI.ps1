@@ -12,7 +12,7 @@ function Read-NrtMetadata {
 }
 while ($true) {
     Write-Host '' 
-    Write-Host 'NETWORK REACHABILITY TOOLKIT | v0.2.0' -ForegroundColor Cyan
+    Write-Host 'NETWORK REACHABILITY TOOLKIT | v0.3.0' -ForegroundColor Cyan
     Write-Host 'Mustafa Hasan (@Mustafaiq1998x) | No network changes or automatic uploads'
     Write-Host '[1] Automatic baseline  [2] Preset  [3] Custom  [4] Public DNS only'
     Write-Host '[5] Show last result    [6] Export reports  [7] Review and share  [0] Exit'

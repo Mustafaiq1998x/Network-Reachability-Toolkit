@@ -7,3 +7,8 @@ report.private.*
 report.public.*
 reports/*
 !reports/README.md
+
+# Local build and Python cache
+dist/
+__pycache__/
+*.pyc

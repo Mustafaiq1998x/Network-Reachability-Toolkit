@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Network Reachability Toolkit | Mustafa Hasan (@Mustafaiq1998x)
 $script:Root = Split-Path -Parent $PSScriptRoot
-$script:Version = '0.2.0'
+$script:Version = '0.3.0'
 $script:IssueUrl = 'https://github.com/Mustafaiq1998x/Network-Reachability-Toolkit/issues/new?template=connectivity-report.md'
 $script:Resolvers = @(
     @{Name='Cloudflare'; Address='1.1.1.1'; Https='https://cloudflare-dns.com/dns-query'},

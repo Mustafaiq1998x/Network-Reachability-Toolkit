@@ -9,7 +9,7 @@ $script:result=$null; $script:worker=$null; $script:pending=$null
 $modulePath=Join-Path $PSScriptRoot 'Toolkit.psm1'
 $workerPath=Join-Path $PSScriptRoot 'Invoke-Diagnostic.ps1'
 $form=New-Object Windows.Forms.Form
-$form.Text='Network Reachability Toolkit | v0.2.0'
+$form.Text='Network Reachability Toolkit | v0.3.0'
 $form.Size=New-Object Drawing.Size(1120,830)
 $form.MinimumSize=New-Object Drawing.Size(860,650)
 $form.StartPosition='CenterScreen'
