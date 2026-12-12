@@ -1,0 +1,123 @@
+# Exercise the shipped executable and original PowerShell GUI using UI Automation.
+param([Parameter(Mandatory=$true)][string]$Package,[Parameter(Mandatory=$true)][string]$Exe,[Parameter(Mandatory=$true)][string]$OutputDir)
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,System.Drawing
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class NrtGuiAutomation {
+ [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+ [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+}
+'@
+$AE=[Windows.Automation.AutomationElement]
+$root=$AE::RootElement
+$desc=[Windows.Automation.TreeScope]::Descendants
+$children=[Windows.Automation.TreeScope]::Children
+function Find-Name($Parent,[string]$Name) {
+    if (-not $Parent) {return $null}
+    $condition=New-Object Windows.Automation.PropertyCondition($AE::NameProperty,$Name)
+    return $Parent.FindFirst($desc,$condition)
+}
+function Find-Window([string]$Title,[int]$PIDFilter=0,[int]$Exclude=0) {
+    $c=New-Object Windows.Automation.PropertyCondition($AE::NameProperty,$Title)
+    foreach ($win in $root.FindAll($children,$c)) {
+        try {
+            if ($PIDFilter -and $win.Current.ProcessId -ne $PIDFilter) {continue}
+            if ($Exclude -and $win.Current.ProcessId -eq $Exclude) {continue}
+            if ($win.Current.ClassName -notmatch 'WindowsForms|#32770') {continue}
+            return $win
+        } catch {}
+    }
+    return $null
+}
+function Wait-For([scriptblock]$Probe,[int]$Seconds,[string]$Description) {
+    $end=[datetime]::UtcNow.AddSeconds($Seconds)
+    while ([datetime]::UtcNow -lt $end) {
+        try {$v=& $Probe;if ($null -ne $v -and $v) {return $v}}catch{}
+        Start-Sleep -Milliseconds 400
+    }
+    throw "Timed out: $Description"
+}
+function Click-Button($Element) {
+    if (-not $Element -or -not $Element.Current.IsEnabled) {throw 'Button missing or disabled'}
+    $handle=$Element.Current.NativeWindowHandle
+    if ($handle) {
+        if (-not [NrtGuiAutomation]::PostMessage([IntPtr]$handle,0x00F5,[IntPtr]::Zero,[IntPtr]::Zero)) {throw 'Cannot post button click'}
+    } else {
+        $pattern=$Element.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)
+        $pattern.Invoke()
+    }
+}
+function Capture-Window($Window,[string]$Name) {
+    try {
+        [void][NrtGuiAutomation]::SetForegroundWindow([IntPtr]$Window.Current.NativeWindowHandle)
+        Start-Sleep -Milliseconds 400
+        $r=$Window.Current.BoundingRectangle
+        if ($r.Width -lt 1 -or $r.Height -lt 1) {throw 'Window not visible'}
+        $screen=[Windows.Forms.SystemInformation]::VirtualScreen
+        $rect=[Drawing.Rectangle]::Intersect($screen,[Drawing.Rectangle]::FromLTRB([int]$r.Left,[int]$r.Top,[int]$r.Right,[int]$r.Bottom))
+        if ($rect.Width -lt 1 -or $rect.Height -lt 1) {throw 'No visible area'}
+        $bmp=New-Object Drawing.Bitmap($rect.Width,$rect.Height)
+        try {
+            $g=[Drawing.Graphics]::FromImage($bmp)
+            try {$g.CopyFromScreen($rect.Location,[Drawing.Point]::Empty,$rect.Size)} finally {$g.Dispose()}
+            $bmp.Save((Join-Path $OutputDir $Name),[Drawing.Imaging.ImageFormat]::Png)
+            Write-Host "Captured $Name (window crop, inspect visually)."
+        } finally {$bmp.Dispose()}
+    } catch {Write-Warning ('Screenshot unavailable: '+$_.Exception.Message)}
+}
+$process=$null;$diagnostic=$null;$standalone=$null
+try {
+    $check=Start-Process -FilePath $Exe -ArgumentList '--self-test' -Wait -PassThru
+    if ($check.ExitCode -ne 0) {throw 'Published standalone EXE self-test failed'}
+    Write-Host 'PASS: published standalone EXE executed and embedded source passed self-test.'
+    $standalone=Start-Process -FilePath $Exe -PassThru
+    $launcher=Wait-For {Find-Window 'Network Reachability Toolkit | v0.3.0' $standalone.Id} 25 'standalone EXE window'
+    foreach ($name in @('Open graphical diagnostic interface','Open interactive PowerShell','Extract bundled source files','Open public dashboard','GitHub project and releases')) {
+        if (-not (Find-Name $launcher $name)) {throw "Missing launcher control: $name"}
+    }
+    Write-Host 'PASS: actual standalone EXE window and all five launcher buttons.'
+    Capture-Window $launcher '01-exe-launcher.png'
+    [void]$standalone.CloseMainWindow()
+    if (-not $standalone.WaitForExit(5000)) {$standalone.Kill()}
+    $exeInPackage=Join-Path $Package 'Network-Reachability-Toolkit.exe'
+    $process=Start-Process -FilePath $exeInPackage -WorkingDirectory $Package -PassThru
+    $launcher=Wait-For {Find-Window 'Network Reachability Toolkit | v0.3.0' $process.Id} 25 'portable EXE window'
+    Click-Button (Find-Name $launcher 'Open graphical diagnostic interface')
+    $gui=Wait-For {Find-Window 'Network Reachability Toolkit | v0.3.0' 0 $process.Id} 35 'PowerShell GUI opened from EXE'
+    $diagnostic=Get-Process -Id $gui.Current.ProcessId
+    $run=Wait-For {Find-Name $gui 'Run test'} 10 'Run test button'
+    foreach ($name in @('Test mode','Preset','Public DNS UDP/TCP','Export reports','Preview & share','Cancel')) {
+        if (-not (Find-Name $gui $name)) {throw "Missing GUI control: $name"}
+    }
+    Write-Host 'PASS: EXE launched the original PowerShell Windows Forms interface; controls exist.'
+    Capture-Window $gui '02-diagnostics-ready.png'
+    Click-Button $run
+    $confirm=Wait-For {Find-Window 'Start diagnostic' $diagnostic.Id} 15 'diagnostic consent dialog'
+    Click-Button (Find-Name $confirm 'Yes')
+    $completed=Wait-For {
+        $errorWindow=Find-Window 'Diagnostic error' $diagnostic.Id
+        if ($errorWindow) {return 'ERROR_DIALOG'}
+        if (Find-Name $gui 'Error') {return 'ERROR_STATE'}
+        if (Find-Name $gui 'Complete') {return 'COMPLETE'}
+        return $null
+    } 180 'GUI automatic baseline result'
+    if ($completed -ne 'COMPLETE') {throw "GUI diagnostic failed: $completed"}
+    $export=Find-Name $gui 'Export reports'
+    $share=Find-Name $gui 'Preview & share'
+    if (-not $export.Current.IsEnabled -or -not $share.Current.IsEnabled) {throw 'Report buttons not enabled after diagnostic'}
+    Write-Host 'PASS: original GUI Run test/Yes executed real automatic baseline and completed; report controls enabled.'
+    Capture-Window $gui '03-diagnostics-complete.png'
+    Click-Button $share
+    $review=Wait-For {Find-Window 'Review public report before sharing' $diagnostic.Id} 20 'public report preview'
+    if (-not (Find-Name $review 'Copy reviewed text & open GitHub')) {throw 'Missing share confirmation'}
+    Capture-Window $review '04-review-before-sharing.png'
+    Write-Host 'PASS: actual public report preview opened; did not submit anything.'
+    [void][NrtGuiAutomation]::PostMessage([IntPtr]$review.Current.NativeWindowHandle,0x0010,[IntPtr]::Zero,[IntPtr]::Zero)
+    [void][NrtGuiAutomation]::PostMessage([IntPtr]$gui.Current.NativeWindowHandle,0x0010,[IntPtr]::Zero,[IntPtr]::Zero)
+} finally {
+    foreach ($p in @($diagnostic,$process,$standalone)) {
+        if ($p) {try {if (-not $p.HasExited) {[void]$p.CloseMainWindow();if (-not $p.WaitForExit(4000)) {$p.Kill()}}}catch{}}
+    }
+}

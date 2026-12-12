@@ -1,0 +1,109 @@
+name: Published v0.3.0 runtime QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/qa/**'
+      - '.github/workflows/release-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download exact published Windows release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $d=Join-Path $env:RUNNER_TEMP 'nrt-assets'
+          New-Item -ItemType Directory -Force -Path $d | Out-Null
+          gh release download v0.3.0 --repo $env:GITHUB_REPOSITORY --dir $d --pattern '*.exe' --pattern '*-windows.zip' --pattern SHA256SUMS.txt
+          if ($LASTEXITCODE) {throw 'Download failed'}
+          foreach ($line in Get-Content (Join-Path $d 'SHA256SUMS.txt')) {
+            $a=$line -split '\s+',2
+            $file=Join-Path $d $a[1]
+            if (Test-Path -LiteralPath $file) {if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $a[0]) {throw "Checksum mismatch: $file"}}
+          }
+          Expand-Archive (Join-Path $d 'Network-Reachability-Toolkit-0.3.0-windows.zip') (Join-Path $d 'package')
+          New-Item -ItemType Directory -Force -Path qa-output/windows | Out-Null
+          Write-Host 'PASS: release asset SHA-256 verification and ZIP extraction.'
+      - name: Windows live diagnostic and export
+        shell: powershell
+        run: |
+          .\tests\qa\Windows-Core.ps1 -Package "$env:RUNNER_TEMP\nrt-assets\package" -OutputDir "$env:RUNNER_TEMP\nrt-private"
+      - name: Actual EXE and GUI controls
+        if: always()
+        shell: powershell
+        run: |
+          .\tests\qa\Windows-Gui.ps1 -Package "$env:RUNNER_TEMP\nrt-assets\package" -Exe "$env:RUNNER_TEMP\nrt-assets\Network-Reachability-Toolkit-0.3.0.exe" -OutputDir "$PWD\qa-output\windows"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-gui-evidence
+          path: qa-output/windows
+          if-no-files-found: warn
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download, verify and run published Linux archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/assets" "$RUNNER_TEMP/portable"
+          gh release download v0.3.0 --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/assets" --pattern '*-linux-termux.tar.gz' --pattern SHA256SUMS.txt
+          (cd "$RUNNER_TEMP/assets"; grep 'linux-termux.tar.gz$' SHA256SUMS.txt | sha256sum -c -)
+          tar -xzf "$RUNNER_TEMP/assets/Network-Reachability-Toolkit-0.3.0-linux-termux.tar.gz" -C "$RUNNER_TEMP/portable"
+          app="$RUNNER_TEMP/portable/Network-Reachability-Toolkit-0.3.0/portable/nrt.py"
+          python3 "$app" --version
+          printf '0\n' | python3 "$app" > "$RUNNER_TEMP/menu.txt"
+          grep -q 'Automatic baseline' "$RUNNER_TEMP/menu.txt"
+          printf 'PASS: real Linux interactive menu opened and exited.\n'
+          python3 "$app" --host example.com --dns --direct --timeout 4 --output "$RUNNER_TEMP/reports"
+          python3 tests/qa/verify-portable.py "$RUNNER_TEMP/reports"
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download and verify published portable archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/assets"
+          gh release download v0.3.0 --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/assets" --pattern '*-linux-termux.tar.gz' --pattern SHA256SUMS.txt
+          (cd "$RUNNER_TEMP/assets"; grep 'linux-termux.tar.gz$' SHA256SUMS.txt | sha256sum -c -)
+      - name: Enable KVM for isolated Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Actual Termux on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 29
+          target: default
+          arch: x86_64
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect
+          disable-animations: true
+          script: bash tests/qa/Android-Emulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-termux-evidence
+          path: qa-output/android
+          if-no-files-found: warn
