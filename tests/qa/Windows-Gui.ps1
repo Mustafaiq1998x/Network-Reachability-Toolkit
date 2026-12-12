@@ -5,6 +5,7 @@ Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
+using System.Text;
 public static class NrtGuiAutomation {
  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
@@ -14,6 +15,28 @@ public static class NrtGuiAutomation {
  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint processId);
  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern void mouse_event(uint flags,uint x,uint y,uint data,UIntPtr extra);
+ public delegate bool EnumProc(IntPtr h, IntPtr data);
+ [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc callback, IntPtr data);
+ [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent,EnumProc callback,IntPtr data);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern int GetWindowText(IntPtr h,StringBuilder text,int size);
+ [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr h);
+ [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
+ [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+ public static string Title(IntPtr h) { var b=new StringBuilder(512); GetWindowText(h,b,b.Capacity); return b.ToString(); }
+ public static IntPtr FindOwned(string title,uint processId) {
+  IntPtr found=IntPtr.Zero;
+  EnumProc check=delegate(IntPtr h,IntPtr data){
+   uint p; GetWindowThreadProcessId(h,out p);
+   if(p==processId && IsWindowVisible(h) && String.Equals(Title(h),title,StringComparison.OrdinalIgnoreCase)) {found=h;return false;}
+   return true;
+  };
+  EnumWindows(delegate(IntPtr h,IntPtr data){
+   if(!check(h,data))return false;
+   EnumChildWindows(h,check,IntPtr.Zero);
+   return found==IntPtr.Zero;
+  },IntPtr.Zero);
+  return found;
+ }
 }
 '@
 $AE=[Windows.Automation.AutomationElement]
@@ -137,22 +160,31 @@ try {
     Write-Host 'PASS: EXE launched the original PowerShell Windows Forms interface; controls exist.'
     Click-VisibleButton $run $gui
     try {
-        $confirm=Wait-For {
-            $err=Find-Window 'Diagnostic error' $diagnostic.Id
-            if ($err) {return $err}
-            Find-Window 'Start diagnostic' $diagnostic.Id
-        } 20 'diagnostic consent dialog'
-        if ($confirm.Current.Name -eq 'Diagnostic error') {
-            Capture-Window $confirm 'error-dialog.png'
-            $names=@($confirm.FindAll($desc,[Windows.Automation.Condition]::TrueCondition)|ForEach-Object {$_.Current.Name}) -join ' | '
-            throw "Application error dialog: $names"
-        }
+        $confirmHandle=Wait-For {
+            $errorHandle=[NrtGuiAutomation]::FindOwned('Diagnostic error',[uint32]$diagnostic.Id)
+            if ($errorHandle -ne [IntPtr]::Zero) {return $errorHandle}
+            $h=[NrtGuiAutomation]::FindOwned('Start diagnostic',[uint32]$diagnostic.Id)
+            if ($h -ne [IntPtr]::Zero) {return $h}
+            $front=[NrtGuiAutomation]::GetForegroundWindow()
+            if ([NrtGuiAutomation]::Title($front) -eq 'Start diagnostic') {return $front}
+            return $null
+        } 20 'native diagnostic consent dialog'
+        $dialogTitle=[NrtGuiAutomation]::Title($confirmHandle)
+        if ($dialogTitle -ne 'Start diagnostic') {throw "Unexpected dialog: $dialogTitle"}
+        $confirm=$AE::FromHandle($confirmHandle)
         Capture-Window $confirm '03-consent.png'
-        Click-VisibleButton (Find-Name $confirm 'Yes') $confirm
+        $yesHandle=[NrtGuiAutomation]::GetDlgItem($confirmHandle,6)
+        if ($yesHandle -ne [IntPtr]::Zero) {
+            [void][NrtGuiAutomation]::SetForegroundWindow($confirmHandle)
+            [void][NrtGuiAutomation]::PostMessage($yesHandle,0x00F5,[IntPtr]::Zero,[IntPtr]::Zero)
+            Write-Host 'Confirmed actual native Yes button.'
+        } else {
+            $yesButton=Find-Name $confirm 'Yes'
+            if (-not $yesButton) {throw 'Consent Yes button missing'}
+            Click-VisibleButton $yesButton $confirm
+        }
     } catch {
         Capture-Window $gui 'failed-after-run-click.png'
-        $names=@($root.FindAll($children,[Windows.Automation.Condition]::TrueCondition)|Where-Object {$_.Current.ProcessId -eq $diagnostic.Id}|ForEach-Object {"$($_.Current.Name) [$($_.Current.ClassName)]"})
-        Write-Host ('Process windows: '+($names -join ' | '))
         throw
     }
     $completed=Wait-For {
@@ -169,7 +201,12 @@ try {
     Write-Host 'PASS: original GUI Run test/Yes executed real automatic baseline and completed; report controls enabled.'
     Capture-Window $gui '03-diagnostics-complete.png'
     Click-VisibleButton $share $gui
-    $review=Wait-For {Find-Window 'Review public report before sharing' $diagnostic.Id} 20 'public report preview'
+    $reviewHandle=Wait-For {
+        $h=[NrtGuiAutomation]::FindOwned('Review public report before sharing',[uint32]$diagnostic.Id)
+        if ($h -ne [IntPtr]::Zero) {return $h}
+        return $null
+    } 20 'public report preview'
+    $review=$AE::FromHandle($reviewHandle)
     if (-not (Find-Name $review 'Copy reviewed text & open GitHub')) {throw 'Missing share confirmation'}
     Capture-Window $review '04-review-before-sharing.png'
     Write-Host 'PASS: actual public report preview opened; did not submit anything.'
