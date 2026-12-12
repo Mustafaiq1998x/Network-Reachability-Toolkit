@@ -17,7 +17,14 @@ $children=[Windows.Automation.TreeScope]::Children
 function Find-Name($Parent,[string]$Name) {
     if (-not $Parent) {return $null}
     $condition=New-Object Windows.Automation.PropertyCondition($AE::NameProperty,$Name)
-    return $Parent.FindFirst($desc,$condition)
+    $exact=$Parent.FindFirst($desc,$condition)
+    if ($exact) {return $exact}
+    # Windows strips mnemonic ampersands from accessible names.
+    $wanted=($Name -replace '[&\s]','').ToLowerInvariant()
+    foreach ($item in $Parent.FindAll($desc,[Windows.Automation.Condition]::TrueCondition)) {
+        try {if ((($item.Current.Name -replace '[&\s]','').ToLowerInvariant()) -eq $wanted) {return $item}}catch{}
+    }
+    return $null
 }
 function Find-Window([string]$Title,[int]$PIDFilter=0,[int]$Exclude=0) {
     $c=New-Object Windows.Automation.PropertyCondition($AE::NameProperty,$Title)
@@ -88,11 +95,14 @@ try {
     $gui=Wait-For {Find-Window 'Network Reachability Toolkit | v0.3.0' 0 $process.Id} 35 'PowerShell GUI opened from EXE'
     $diagnostic=Get-Process -Id $gui.Current.ProcessId
     $run=Wait-For {Find-Name $gui 'Run test'} 10 'Run test button'
+    Capture-Window $gui '02-diagnostics-ready.png'
     foreach ($name in @('Test mode','Preset','Public DNS UDP/TCP','Export reports','Preview & share','Cancel')) {
-        if (-not (Find-Name $gui $name)) {throw "Missing GUI control: $name"}
+        if (-not (Find-Name $gui $name)) {
+            Write-Host ('Accessible names: '+(($gui.FindAll($desc,[Windows.Automation.Condition]::TrueCondition) | ForEach-Object {$_.Current.Name} | Where-Object {$_}) -join ' | '))
+            throw "Missing GUI control: $name"
+        }
     }
     Write-Host 'PASS: EXE launched the original PowerShell Windows Forms interface; controls exist.'
-    Capture-Window $gui '02-diagnostics-ready.png'
     Click-Button $run
     $confirm=Wait-For {Find-Window 'Start diagnostic' $diagnostic.Id} 15 'diagnostic consent dialog'
     Click-Button (Find-Name $confirm 'Yes')

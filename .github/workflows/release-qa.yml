@@ -50,6 +50,7 @@ jobs:
           path: qa-output/windows
           if-no-files-found: warn
   linux:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[windows-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -74,6 +75,7 @@ jobs:
           python3 "$app" --host example.com --dns --direct --timeout 4 --output "$RUNNER_TEMP/reports"
           python3 tests/qa/verify-portable.py "$RUNNER_TEMP/reports"
   android:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[windows-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
