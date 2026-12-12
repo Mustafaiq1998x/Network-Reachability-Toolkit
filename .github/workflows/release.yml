@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'release/VERSION'
+      - 'windows/Build-Windows.ps1'
+      - 'windows/Launcher.cs'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
 permissions:
   contents: read
