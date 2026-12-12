@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   windows:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[android-only]')
     runs-on: windows-latest
     timeout-minutes: 8
     steps:
@@ -50,7 +51,7 @@ jobs:
           path: qa-output/windows
           if-no-files-found: warn
   linux:
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[windows-only]')
+    if: github.event_name == 'workflow_dispatch' || (!contains(github.event.head_commit.message, '[windows-only]') && !contains(github.event.head_commit.message, '[android-only]'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

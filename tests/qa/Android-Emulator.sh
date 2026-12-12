@@ -3,9 +3,15 @@ set -euo pipefail
 mkdir -p qa-output/android
 adb shell getprop ro.build.version.release
 adb shell getprop ro.product.cpu.abi
-apk="$RUNNER_TEMP/termux.apk"
-curl --fail --location --retry 2 --max-time 120 -o "$apk" 'https://github.com/termux/termux-app/releases/download/v0.118.3/termux-app_v0.118.3+apt-android-7-github-debug_x86_64.apk'
-adb install -g "$apk"
+termuxdir="$RUNNER_TEMP/termux-official"
+mkdir -p "$termuxdir"
+base='https://github.com/termux/termux-app/releases/download/v0.118.3'
+apk='termux-app_v0.118.3+github-debug_x86_64.apk'
+checksums='termux-app_v0.118.3+github-debug_sha256sums'
+curl --fail --location --retry 2 --max-time 120 -o "$termuxdir/$apk" "$base/$apk"
+curl --fail --location --retry 2 --max-time 30 -o "$termuxdir/$checksums" "$base/$checksums"
+(cd "$termuxdir"; grep -F "$apk" "$checksums" | sha256sum -c -)
+adb install -g "$termuxdir/$apk"
 adb shell mkdir -p /sdcard/Download
 adb push "$RUNNER_TEMP/assets/Network-Reachability-Toolkit-0.3.0-linux-termux.tar.gz" /sdcard/Download/nrt-portable.tar.gz
 adb push tests/qa/termux-device.sh /sdcard/Download/nrt-android-test.sh
