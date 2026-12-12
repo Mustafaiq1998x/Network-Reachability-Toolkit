@@ -8,6 +8,12 @@ using System.Runtime.InteropServices;
 public static class NrtGuiAutomation {
  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+ [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int cmd);
+ [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint flags);
+ [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls, string name);
+ [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint processId);
+ [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
+ [DllImport("user32.dll")] public static extern void mouse_event(uint flags,uint x,uint y,uint data,UIntPtr extra);
 }
 '@
 $AE=[Windows.Automation.AutomationElement]
@@ -27,6 +33,15 @@ function Find-Name($Parent,[string]$Name) {
     return $null
 }
 function Find-Window([string]$Title,[int]$PIDFilter=0,[int]$Exclude=0) {
+    $hwnd=[NrtGuiAutomation]::FindWindow($null,$Title)
+    if ($hwnd -ne [IntPtr]::Zero) {
+        [uint32]$windowPid=0
+        [void][NrtGuiAutomation]::GetWindowThreadProcessId($hwnd,[ref]$windowPid)
+        if ((-not $PIDFilter -or $windowPid -eq $PIDFilter) -and (-not $Exclude -or $windowPid -ne $Exclude)) {
+            $native=$AE::FromHandle($hwnd)
+            if ($native -and $native.Current.ClassName -match 'WindowsForms|#32770') {return $native}
+        }
+    }
     $c=New-Object Windows.Automation.PropertyCondition($AE::NameProperty,$Title)
     foreach ($win in $root.FindAll($children,$c)) {
         try {
@@ -55,6 +70,20 @@ function Click-Button($Element) {
         $pattern=$Element.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)
         $pattern.Invoke()
     }
+}
+function Click-VisibleButton($Element,$Window) {
+    if (-not $Element -or -not $Element.Current.IsEnabled) {throw 'Button missing or disabled'}
+    $top=[IntPtr]$Window.Current.NativeWindowHandle
+    [void][NrtGuiAutomation]::SetForegroundWindow($top)
+    Start-Sleep -Milliseconds 400
+    $rect=$Element.Current.BoundingRectangle
+    $x=[int]($rect.Left+$rect.Width/2);$y=[int]($rect.Top+$rect.Height/2)
+    $screen=[Windows.Forms.SystemInformation]::VirtualScreen
+    Write-Host "UI click: $($Element.Current.Name) at ($x,$y); offscreen=$($Element.Current.IsOffscreen)"
+    if ($Element.Current.IsOffscreen -or -not $screen.Contains($x,$y)) {throw 'Control is outside the visible desktop'}
+    [void][NrtGuiAutomation]::SetCursorPos($x,$y)
+    [NrtGuiAutomation]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
+    [NrtGuiAutomation]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
 }
 function Capture-Window($Window,[string]$Name) {
     try {
@@ -94,6 +123,9 @@ try {
     Click-Button (Find-Name $launcher 'Open graphical diagnostic interface')
     $gui=Wait-For {Find-Window 'Network Reachability Toolkit | v0.3.0' 0 $process.Id} 35 'PowerShell GUI opened from EXE'
     $diagnostic=Get-Process -Id $gui.Current.ProcessId
+    Capture-Window $gui '02-original-layout.png'
+    [void][NrtGuiAutomation]::ShowWindowAsync([IntPtr]$gui.Current.NativeWindowHandle,3)
+    Start-Sleep -Milliseconds 800
     $run=Wait-For {Find-Name $gui 'Run test'} 10 'Run test button'
     Capture-Window $gui '02-diagnostics-ready.png'
     foreach ($name in @('Test mode','Preset','Public DNS UDP/TCP','Export reports','Preview & share','Cancel')) {
@@ -103,9 +135,26 @@ try {
         }
     }
     Write-Host 'PASS: EXE launched the original PowerShell Windows Forms interface; controls exist.'
-    Click-Button $run
-    $confirm=Wait-For {Find-Window 'Start diagnostic' $diagnostic.Id} 15 'diagnostic consent dialog'
-    Click-Button (Find-Name $confirm 'Yes')
+    Click-VisibleButton $run $gui
+    try {
+        $confirm=Wait-For {
+            $err=Find-Window 'Diagnostic error' $diagnostic.Id
+            if ($err) {return $err}
+            Find-Window 'Start diagnostic' $diagnostic.Id
+        } 20 'diagnostic consent dialog'
+        if ($confirm.Current.Name -eq 'Diagnostic error') {
+            Capture-Window $confirm 'error-dialog.png'
+            $names=@($confirm.FindAll($desc,[Windows.Automation.Condition]::TrueCondition)|ForEach-Object {$_.Current.Name}) -join ' | '
+            throw "Application error dialog: $names"
+        }
+        Capture-Window $confirm '03-consent.png'
+        Click-VisibleButton (Find-Name $confirm 'Yes') $confirm
+    } catch {
+        Capture-Window $gui 'failed-after-run-click.png'
+        $names=@($root.FindAll($children,[Windows.Automation.Condition]::TrueCondition)|Where-Object {$_.Current.ProcessId -eq $diagnostic.Id}|ForEach-Object {"$($_.Current.Name) [$($_.Current.ClassName)]"})
+        Write-Host ('Process windows: '+($names -join ' | '))
+        throw
+    }
     $completed=Wait-For {
         $errorWindow=Find-Window 'Diagnostic error' $diagnostic.Id
         if ($errorWindow) {return 'ERROR_DIALOG'}
@@ -119,7 +168,7 @@ try {
     if (-not $export.Current.IsEnabled -or -not $share.Current.IsEnabled) {throw 'Report buttons not enabled after diagnostic'}
     Write-Host 'PASS: original GUI Run test/Yes executed real automatic baseline and completed; report controls enabled.'
     Capture-Window $gui '03-diagnostics-complete.png'
-    Click-Button $share
+    Click-VisibleButton $share $gui
     $review=Wait-For {Find-Window 'Review public report before sharing' $diagnostic.Id} 20 'public report preview'
     if (-not (Find-Name $review 'Copy reviewed text & open GitHub')) {throw 'Missing share confirmation'}
     Capture-Window $review '04-review-before-sharing.png'
